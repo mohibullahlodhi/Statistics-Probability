@@ -1,0 +1,2999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Statistics & Probability — ML Notes</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080b12;
+    --surface: #0d1120;
+    --surface2: #111827;
+    --border: #1e2a42;
+    --orange: #f97316;
+    --cyan: #38bdf8;
+    --green: #34d399;
+    --purple: #a78bfa;
+    --orange-bg: rgba(249,115,22,0.10);
+    --cyan-bg: rgba(56,189,248,0.10);
+    --green-bg: rgba(52,211,153,0.10);
+    --purple-bg: rgba(167,139,250,0.10);
+    --text: #dde4f5;
+    --text-sec: #8a9abf;
+    --text-muted: #4a5a80;
+    --grid-line: rgba(56,189,248,0.025);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid overlay */
+  body::before {
+    content:'';
+    position:fixed;
+    inset:0;
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 44px 44px;
+    pointer-events:none;
+    z-index:0;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    position:fixed;
+    top:0; left:0;
+    width:280px; height:100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y:auto;
+    z-index:100;
+    display:flex;
+    flex-direction:column;
+  }
+
+  .sidebar::-webkit-scrollbar { width:4px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius:2px; }
+
+  .sidebar-header {
+    padding: 24px 20px 16px;
+    border-bottom: 1px solid var(--border);
+    position:sticky;
+    top:0;
+    background: var(--surface);
+    z-index:10;
+  }
+
+  .sidebar-logo {
+    font-family:'Fira Code', monospace;
+    font-size:11px;
+    color: var(--cyan);
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    margin-bottom:6px;
+  }
+
+  .sidebar-title {
+    font-weight:900;
+    font-size:16px;
+    background: linear-gradient(90deg, var(--cyan), var(--purple));
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    background-clip:text;
+    line-height:1.2;
+  }
+
+  .sidebar-subtitle {
+    font-family:'Fira Code', monospace;
+    font-size:10px;
+    color: var(--text-muted);
+    margin-top:4px;
+  }
+
+  .sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .search-input {
+    width:100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius:6px;
+    padding: 8px 12px;
+    color: var(--text);
+    font-family:'Fira Code', monospace;
+    font-size:12px;
+    outline:none;
+    transition: border-color .2s;
+  }
+  .search-input::placeholder { color: var(--text-muted); }
+  .search-input:focus { border-color: var(--cyan); }
+
+  .nav-section {
+    padding: 8px 0;
+  }
+
+  .nav-section-label {
+    font-family:'Fira Code', monospace;
+    font-size:10px;
+    color: var(--text-muted);
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    padding: 8px 20px 4px;
+  }
+
+  .nav-item {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding: 7px 20px;
+    cursor:pointer;
+    font-size:13px;
+    color: var(--text-sec);
+    border-left: 2px solid transparent;
+    transition: all .15s;
+    user-select:none;
+  }
+
+  .nav-item:hover { color:var(--text); background: rgba(56,189,248,0.04); }
+  .nav-item.active { color:var(--cyan); border-left-color:var(--cyan); background: var(--cyan-bg); }
+  .nav-item.active.orange { color:var(--orange); border-left-color:var(--orange); background: var(--orange-bg); }
+  .nav-item.active.green { color:var(--green); border-left-color:var(--green); background: var(--green-bg); }
+  .nav-item.active.purple { color:var(--purple); border-left-color:var(--purple); background: var(--purple-bg); }
+
+  .nav-dot {
+    width:6px; height:6px;
+    border-radius:50%;
+    flex-shrink:0;
+    background: var(--border);
+  }
+  .nav-item.active .nav-dot { background: var(--cyan); }
+  .nav-item.active.orange .nav-dot { background: var(--orange); }
+  .nav-item.active.green .nav-dot { background: var(--green); }
+  .nav-item.active.purple .nav-dot { background: var(--purple); }
+
+  .nav-num {
+    font-family:'Fira Code', monospace;
+    font-size:10px;
+    color: var(--text-muted);
+    margin-left:auto;
+  }
+
+  /* ── MAIN ── */
+  .main {
+    margin-left:280px;
+    min-height:100vh;
+    position:relative;
+    z-index:1;
+  }
+
+  .topbar {
+    position:sticky;
+    top:0;
+    background: rgba(8,11,18,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 40px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    z-index:50;
+  }
+
+  .topbar-path {
+    font-family:'Fira Code', monospace;
+    font-size:12px;
+    color: var(--text-muted);
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+
+  .topbar-path span { color: var(--cyan); }
+
+  .topic-counter {
+    margin-left:auto;
+    font-family:'Fira Code', monospace;
+    font-size:11px;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius:20px;
+  }
+
+  .progress-bar {
+    height:2px;
+    background: var(--border);
+    position:relative;
+    overflow:hidden;
+  }
+  .progress-fill {
+    height:100%;
+    background: linear-gradient(90deg, var(--cyan), var(--purple));
+    transition: width .3s;
+  }
+
+  /* ── CONTENT ── */
+  .content {
+    padding: 40px;
+    max-width:960px;
+  }
+
+  /* ── TOPIC CARD ── */
+  .topic-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius:12px;
+    margin-bottom:24px;
+    overflow:hidden;
+    transition: border-color .2s, transform .2s;
+  }
+
+  .topic-card:hover { transform: translateY(-1px); }
+  .topic-card.cyan { border-left: 3px solid var(--cyan); }
+  .topic-card.orange { border-left: 3px solid var(--orange); }
+  .topic-card.green { border-left: 3px solid var(--green); }
+  .topic-card.purple { border-left: 3px solid var(--purple); }
+
+  .card-header {
+    padding: 20px 24px;
+    cursor:pointer;
+    display:flex;
+    align-items:flex-start;
+    gap:16px;
+    user-select:none;
+  }
+
+  .card-number {
+    font-family:'Fira Code', monospace;
+    font-size:11px;
+    color: var(--text-muted);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+    border-radius:4px;
+    flex-shrink:0;
+    margin-top:2px;
+  }
+
+  .card-title-area { flex:1; }
+
+  .card-tag {
+    font-family:'Fira Code', monospace;
+    font-size:10px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    padding: 2px 8px;
+    border-radius:20px;
+    border: 1px solid;
+    display:inline-block;
+    margin-bottom:6px;
+  }
+
+  .tag-cyan { color:var(--cyan); border-color:var(--cyan); background:var(--cyan-bg); }
+  .tag-orange { color:var(--orange); border-color:var(--orange); background:var(--orange-bg); }
+  .tag-green { color:var(--green); border-color:var(--green); background:var(--green-bg); }
+  .tag-purple { color:var(--purple); border-color:var(--purple); background:var(--purple-bg); }
+
+  .card-title {
+    font-weight:800;
+    font-size:18px;
+    line-height:1.3;
+    color: var(--text);
+  }
+
+  .card-desc {
+    font-size:13px;
+    color: var(--text-sec);
+    margin-top:4px;
+    line-height:1.5;
+  }
+
+  .card-toggle {
+    font-size:18px;
+    color: var(--text-muted);
+    flex-shrink:0;
+    margin-top:2px;
+    transition: transform .3s;
+  }
+  .card-header.open .card-toggle { transform: rotate(180deg); }
+
+  .card-body {
+    display:none;
+    border-top: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  .card-body.open { display:block; }
+
+  .card-section {
+    padding: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-section:last-child { border-bottom:none; }
+
+  .section-label {
+    font-family:'Fira Code', monospace;
+    font-size:11px;
+    color: var(--text-muted);
+    text-transform:uppercase;
+    letter-spacing:.1em;
+    margin-bottom:12px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .section-label::after {
+    content:'';
+    flex:1;
+    height:1px;
+    background: var(--border);
+  }
+
+  .section-text {
+    font-size:14px;
+    color: var(--text);
+    line-height:1.75;
+  }
+
+  .section-text p { margin-bottom:10px; }
+  .section-text p:last-child { margin-bottom:0; }
+
+  .section-text strong { color: var(--cyan); font-weight:600; }
+  .section-text .o { color:var(--orange); font-weight:600; }
+  .section-text .g { color:var(--green); font-weight:600; }
+  .section-text .p { color:var(--purple); font-weight:600; }
+
+  /* Formula box */
+  .formula-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius:8px;
+    padding: 16px 20px;
+    margin: 14px 0;
+    font-family:'Fira Code', monospace;
+    font-size:13px;
+    color: var(--green);
+    line-height:1.7;
+    overflow-x:auto;
+  }
+
+  .formula-box .comment { color: var(--text-muted); }
+  .formula-box .keyword { color: var(--purple); }
+  .formula-box .val { color: var(--orange); }
+
+  /* Example box */
+  .example-box {
+    background: var(--green-bg);
+    border: 1px solid rgba(52,211,153,0.2);
+    border-left: 3px solid var(--green);
+    border-radius:8px;
+    padding: 16px 20px;
+    margin: 14px 0;
+  }
+
+  .example-box .ex-label {
+    font-family:'Fira Code', monospace;
+    font-size:10px;
+    color: var(--green);
+    text-transform:uppercase;
+    letter-spacing:.1em;
+    margin-bottom:8px;
+  }
+
+  .example-box .ex-text {
+    font-size:13px;
+    color: var(--text);
+    line-height:1.7;
+  }
+
+  .example-box .ex-text strong { color: var(--green); }
+
+  /* Info box */
+  .info-box {
+    background: var(--cyan-bg);
+    border: 1px solid rgba(56,189,248,0.2);
+    border-left: 3px solid var(--cyan);
+    border-radius:8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    font-size:13px;
+    color: var(--text);
+    line-height:1.7;
+  }
+
+  .warn-box {
+    background: var(--orange-bg);
+    border: 1px solid rgba(249,115,22,0.2);
+    border-left: 3px solid var(--orange);
+    border-radius:8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    font-size:13px;
+    color: var(--text);
+    line-height:1.7;
+  }
+
+  /* Key points list */
+  .key-list {
+    list-style:none;
+    margin: 10px 0;
+  }
+  .key-list li {
+    display:flex;
+    gap:10px;
+    padding: 6px 0;
+    font-size:13.5px;
+    color: var(--text);
+    line-height:1.6;
+    border-bottom: 1px solid rgba(30,42,66,0.5);
+  }
+  .key-list li:last-child { border-bottom:none; }
+  .key-list li::before {
+    content:'▸';
+    color: var(--cyan);
+    flex-shrink:0;
+    margin-top:1px;
+  }
+
+  /* Table */
+  .data-table {
+    width:100%;
+    border-collapse:collapse;
+    margin: 14px 0;
+    font-size:13px;
+  }
+  .data-table th {
+    background: var(--bg);
+    color: var(--text-sec);
+    font-family:'Fira Code', monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    padding: 10px 14px;
+    text-align:left;
+    border-bottom: 1px solid var(--border);
+  }
+  .data-table td {
+    padding: 9px 14px;
+    border-bottom: 1px solid rgba(30,42,66,0.4);
+    color: var(--text);
+    line-height:1.5;
+  }
+  .data-table tr:last-child td { border-bottom:none; }
+  .data-table tr:hover td { background: rgba(56,189,248,0.03); }
+
+  /* Gradient heading */
+  .grad-heading {
+    font-weight:900;
+    font-size:28px;
+    background: linear-gradient(90deg, var(--cyan) 0%, var(--purple) 100%);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    background-clip:text;
+    margin-bottom:8px;
+    line-height:1.2;
+  }
+
+  /* Section divider */
+  .section-divider {
+    display:flex;
+    align-items:center;
+    gap:16px;
+    margin: 40px 0 24px;
+  }
+  .divider-label {
+    font-family:'Fira Code', monospace;
+    font-size:11px;
+    color: var(--text-muted);
+    text-transform:uppercase;
+    letter-spacing:.15em;
+    white-space:nowrap;
+  }
+  .divider-line {
+    flex:1;
+    height:1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+  .divider-badge {
+    font-family:'Fira Code', monospace;
+    font-size:10px;
+    padding: 3px 10px;
+    border-radius:20px;
+    border: 1px solid;
+    white-space:nowrap;
+  }
+
+  /* Hero */
+  .hero {
+    padding: 48px 40px 32px;
+    border-bottom: 1px solid var(--border);
+    position:relative;
+    overflow:hidden;
+  }
+  .hero::after {
+    content:'';
+    position:absolute;
+    right:-100px; top:-100px;
+    width:400px; height:400px;
+    background: radial-gradient(circle, rgba(167,139,250,0.06) 0%, transparent 70%);
+    pointer-events:none;
+  }
+
+  .hero-eyebrow {
+    font-family:'Fira Code', monospace;
+    font-size:11px;
+    color: var(--cyan);
+    letter-spacing:.15em;
+    text-transform:uppercase;
+    margin-bottom:12px;
+  }
+
+  .hero-title {
+    font-weight:900;
+    font-size:36px;
+    background: linear-gradient(135deg, var(--cyan) 0%, var(--purple) 60%, var(--orange) 100%);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    background-clip:text;
+    line-height:1.1;
+    margin-bottom:12px;
+  }
+
+  .hero-sub {
+    font-size:15px;
+    color: var(--text-sec);
+    max-width:600px;
+    line-height:1.6;
+    margin-bottom:24px;
+  }
+
+  .hero-stats {
+    display:flex;
+    gap:24px;
+    flex-wrap:wrap;
+  }
+
+  .hero-stat {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius:8px;
+    padding: 12px 18px;
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+  }
+
+  .hero-stat-val {
+    font-weight:800;
+    font-size:22px;
+    color: var(--cyan);
+  }
+  .hero-stat-val.orange { color:var(--orange); }
+  .hero-stat-val.green { color:var(--green); }
+  .hero-stat-val.purple { color:var(--purple); }
+
+  .hero-stat-label {
+    font-family:'Fira Code', monospace;
+    font-size:10px;
+    color: var(--text-muted);
+    text-transform:uppercase;
+    letter-spacing:.08em;
+  }
+
+  /* Distribution visual */
+  .dist-visual {
+    display:flex;
+    align-items:flex-end;
+    gap:3px;
+    height:60px;
+    padding: 8px 0;
+  }
+  .dist-bar {
+    flex:1;
+    border-radius:3px 3px 0 0;
+    transition: opacity .2s;
+    min-width:8px;
+  }
+
+  .mini-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-top:12px;
+  }
+
+  .mini-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius:8px;
+    padding: 12px 14px;
+  }
+
+  .mini-card-label {
+    font-family:'Fira Code', monospace;
+    font-size:10px;
+    color: var(--text-muted);
+    margin-bottom:4px;
+  }
+
+  .mini-card-val {
+    font-weight:700;
+    font-size:15px;
+    color: var(--text);
+  }
+
+  /* Inline code */
+  code {
+    font-family:'Fira Code', monospace;
+    font-size:12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 1px 5px;
+    border-radius:3px;
+    color: var(--orange);
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width:6px; height:6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius:3px; }
+
+  @media(max-width:900px){
+    .sidebar { transform:translateX(-100%); }
+    .main { margin-left:0; }
+    .hero, .content { padding-left:20px; padding-right:20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">// ml-notes</div>
+    <div class="sidebar-title">Statistics &<br>Probability</div>
+    <div class="sidebar-subtitle">v1.0 · 46 topics</div>
+  </div>
+  <div class="sidebar-search">
+    <input class="search-input" type="text" placeholder="search topics..." id="searchInput" oninput="filterNav(this.value)">
+  </div>
+  <div class="nav-section" id="navList">
+    <div class="nav-section-label">Descriptive Stats</div>
+    <div class="nav-item active" onclick="scrollTo('t1')"><span class="nav-dot"></span>Statistics & Applications<span class="nav-num">01</span></div>
+    <div class="nav-item" onclick="scrollTo('t2')"><span class="nav-dot"></span>Types of Statistics<span class="nav-num">02</span></div>
+    <div class="nav-item" onclick="scrollTo('t3')"><span class="nav-dot"></span>Population vs Sample<span class="nav-num">03</span></div>
+    <div class="nav-item" onclick="scrollTo('t4')"><span class="nav-dot"></span>Central Tendency<span class="nav-num">04</span></div>
+    <div class="nav-item" onclick="scrollTo('t5')"><span class="nav-dot"></span>Measure of Dispersion<span class="nav-num">05</span></div>
+    <div class="nav-item" onclick="scrollTo('t6')"><span class="nav-dot"></span>Sample Variance (n-1)<span class="nav-num">06</span></div>
+    <div class="nav-item" onclick="scrollTo('t7')"><span class="nav-dot"></span>Standard Deviation<span class="nav-num">07</span></div>
+    <div class="nav-item" onclick="scrollTo('t8')"><span class="nav-dot"></span>Variables<span class="nav-num">08</span></div>
+    <div class="nav-item" onclick="scrollTo('t9')"><span class="nav-dot"></span>Random Variables<span class="nav-num">09</span></div>
+    <div class="nav-item" onclick="scrollTo('t10')"><span class="nav-dot"></span>Histograms<span class="nav-num">10</span></div>
+    <div class="nav-item" onclick="scrollTo('t11')"><span class="nav-dot"></span>Percentile & Quartiles<span class="nav-num">11</span></div>
+    <div class="nav-item" onclick="scrollTo('t12')"><span class="nav-dot"></span>5-Number Summary<span class="nav-num">12</span></div>
+    <div class="nav-item" onclick="scrollTo('t13')"><span class="nav-dot"></span>Correlation & Covariance<span class="nav-num">13</span></div>
+    <div class="nav-section-label">Probability</div>
+    <div class="nav-item" onclick="scrollTo('t14')"><span class="nav-dot"></span>Addition Rule<span class="nav-num">14</span></div>
+    <div class="nav-item" onclick="scrollTo('t15')"><span class="nav-dot"></span>Multiplication Rule<span class="nav-num">15</span></div>
+    <div class="nav-item" onclick="scrollTo('t16')"><span class="nav-dot"></span>Probability & Stats Link<span class="nav-num">16</span></div>
+    <div class="nav-section-label">Distributions</div>
+    <div class="nav-item" onclick="scrollTo('t17')"><span class="nav-dot"></span>Types of Distributions<span class="nav-num">17</span></div>
+    <div class="nav-item" onclick="scrollTo('t18')"><span class="nav-dot"></span>Bernoulli Distribution<span class="nav-num">18</span></div>
+    <div class="nav-item" onclick="scrollTo('t19')"><span class="nav-dot"></span>Binomial Distribution<span class="nav-num">19</span></div>
+    <div class="nav-item" onclick="scrollTo('t20')"><span class="nav-dot"></span>Poisson Distribution<span class="nav-num">20</span></div>
+    <div class="nav-item" onclick="scrollTo('t21')"><span class="nav-dot"></span>Normal Distribution<span class="nav-num">21</span></div>
+    <div class="nav-item" onclick="scrollTo('t22')"><span class="nav-dot"></span>Standard Normal (Z)<span class="nav-num">22</span></div>
+    <div class="nav-item" onclick="scrollTo('t23')"><span class="nav-dot"></span>Uniform Distribution<span class="nav-num">23</span></div>
+    <div class="nav-item" onclick="scrollTo('t24')"><span class="nav-dot"></span>Log-Normal Distribution<span class="nav-num">24</span></div>
+    <div class="nav-item" onclick="scrollTo('t25')"><span class="nav-dot"></span>Power Law Distribution<span class="nav-num">25</span></div>
+    <div class="nav-item" onclick="scrollTo('t26')"><span class="nav-dot"></span>Pareto Distribution<span class="nav-num">26</span></div>
+    <div class="nav-section-label">Hypothesis Testing</div>
+    <div class="nav-item" onclick="scrollTo('t27')"><span class="nav-dot"></span>Central Limit Theorem<span class="nav-num">27</span></div>
+    <div class="nav-item" onclick="scrollTo('t28')"><span class="nav-dot"></span>Hypothesis Testing<span class="nav-num">28</span></div>
+    <div class="nav-item" onclick="scrollTo('t29')"><span class="nav-dot"></span>P-Value<span class="nav-num">29</span></div>
+    <div class="nav-item" onclick="scrollTo('t30')"><span class="nav-dot"></span>Z-Test<span class="nav-num">30</span></div>
+    <div class="nav-item" onclick="scrollTo('t31')"><span class="nav-dot"></span>Student t-Distribution<span class="nav-num">31</span></div>
+    <div class="nav-item" onclick="scrollTo('t32')"><span class="nav-dot"></span>T-Test<span class="nav-num">32</span></div>
+    <div class="nav-item" onclick="scrollTo('t33')"><span class="nav-dot"></span>Z-Test vs T-Test<span class="nav-num">33</span></div>
+    <div class="nav-item" onclick="scrollTo('t34')"><span class="nav-dot"></span>Type I & II Errors<span class="nav-num">34</span></div>
+    <div class="nav-item" onclick="scrollTo('t35')"><span class="nav-dot"></span>Bayes' Theorem<span class="nav-num">35</span></div>
+    <div class="nav-item" onclick="scrollTo('t36')"><span class="nav-dot"></span>Confidence Interval<span class="nav-num">36</span></div>
+    <div class="nav-section-label">Advanced Tests</div>
+    <div class="nav-item" onclick="scrollTo('t37')"><span class="nav-dot"></span>Chi-Square Test<span class="nav-num">37</span></div>
+    <div class="nav-item" onclick="scrollTo('t38')"><span class="nav-dot"></span>Chi-Square GoF<span class="nav-num">38</span></div>
+    <div class="nav-item" onclick="scrollTo('t39')"><span class="nav-dot"></span>ANOVA Test<span class="nav-num">39</span></div>
+    <div class="nav-item" onclick="scrollTo('t40')"><span class="nav-dot"></span>Assumptions of ANOVA<span class="nav-num">40</span></div>
+    <div class="nav-item" onclick="scrollTo('t41')"><span class="nav-dot"></span>Types of ANOVA<span class="nav-num">41</span></div>
+    <div class="nav-item" onclick="scrollTo('t42')"><span class="nav-dot"></span>Variance Partitioning<span class="nav-num">42</span></div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-path">~/ml-notes/<span>statistics-probability</span></div>
+    <div class="topic-counter" id="topicCounter">46 topics</div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-eyebrow">// machine learning prerequisites</div>
+    <div class="hero-title">Statistics &<br>Probability</div>
+    <div class="hero-sub">Complete reference notes for ML — covering descriptive statistics, probability distributions, hypothesis testing, and advanced statistical tests with worked examples.</div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-val">46</div>
+        <div class="hero-stat-label">Total Topics</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val orange">10</div>
+        <div class="hero-stat-label">Distributions</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val green">8</div>
+        <div class="hero-stat-label">Hypothesis Tests</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val purple">∞</div>
+        <div class="hero-stat-label">ML Applications</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- SECTION: DESCRIPTIVE STATS -->
+    <div class="section-divider">
+      <div class="divider-label">Descriptive Statistics</div>
+      <div class="divider-line"></div>
+      <div class="divider-badge tag-cyan">13 topics</div>
+    </div>
+
+    <!-- T1 -->
+    <div class="topic-card cyan" id="t1">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">01</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-cyan">Fundamentals</div>
+          <div class="card-title">What is Statistics & Its Applications?</div>
+          <div class="card-desc">The science of collecting, organizing, analyzing, and interpreting data</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">Definition</div>
+          <div class="section-text">
+            <p><strong>Statistics</strong> is the discipline that concerns the collection, organization, analysis, interpretation, and presentation of data. It provides the mathematical foundation for making decisions under uncertainty — the core challenge in machine learning.</p>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Two Main Branches</div>
+          <table class="data-table">
+            <thead><tr><th>Branch</th><th>What it does</th><th>ML Example</th></tr></thead>
+            <tbody>
+              <tr><td><span style="color:var(--cyan)">Descriptive</span></td><td>Summarize & describe data</td><td>EDA — mean, std, histograms</td></tr>
+              <tr><td><span style="color:var(--orange)">Inferential</span></td><td>Draw conclusions from samples</td><td>A/B testing model performance</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Applications in ML</div>
+          <ul class="key-list">
+            <li><strong>Feature Engineering</strong> — scaling, normalization, outlier detection</li>
+            <li><strong>Model Evaluation</strong> — accuracy, precision, recall, AUC are statistics</li>
+            <li><strong>Hypothesis Testing</strong> — A/B test if model A is better than B</li>
+            <li><strong>Data Distributions</strong> — choosing the right loss function depends on data distribution</li>
+            <li><strong>Bayesian ML</strong> — probabilistic models, uncertainty quantification</li>
+          </ul>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Example</div>
+          <div class="example-box">
+            <div class="ex-label">📊 Real-world Application</div>
+            <div class="ex-text">Netflix uses statistics to determine if a new recommendation algorithm performs better. They run an A/B test, measure click-through rates (descriptive stats), then use a hypothesis test (inferential stats) to decide if the improvement is statistically significant or just random chance.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T2 -->
+    <div class="topic-card cyan" id="t2">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">02</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-cyan">Fundamentals</div>
+          <div class="card-title">Types of Statistics</div>
+          <div class="card-desc">Descriptive vs Inferential — and when to use each</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">Descriptive Statistics</div>
+          <div class="section-text">
+            <p><strong>Descriptive statistics</strong> summarize and describe the main features of a dataset. They do <span class="o">not</span> make predictions or generalizations beyond the data at hand.</p>
+          </div>
+          <ul class="key-list">
+            <li>Measures of central tendency: <strong>mean, median, mode</strong></li>
+            <li>Measures of spread: <strong>range, variance, standard deviation</strong></li>
+            <li>Shape: <strong>skewness, kurtosis</strong></li>
+            <li>Visual: <strong>histograms, box plots, scatter plots</strong></li>
+          </ul>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Inferential Statistics</div>
+          <div class="section-text">
+            <p><strong>Inferential statistics</strong> use a sample to make inferences about a larger population. This is essential when it's impossible or impractical to collect data from everyone.</p>
+          </div>
+          <ul class="key-list">
+            <li><strong>Estimation</strong> — confidence intervals for model accuracy</li>
+            <li><strong>Hypothesis Testing</strong> — Z-test, T-test, Chi-square, ANOVA</li>
+            <li><strong>Regression</strong> — modeling relationships between variables</li>
+            <li><strong>Bayesian Inference</strong> — updating beliefs with new data</li>
+          </ul>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Example</div>
+          <div class="example-box">
+            <div class="ex-label">📌 Context</div>
+            <div class="ex-text">You train a model on 10,000 samples and get 94% accuracy. <strong>Descriptive:</strong> "Our test accuracy is 94%." <strong>Inferential:</strong> "We estimate the true population accuracy is 94% ± 1.5% with 95% confidence."</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T3 -->
+    <div class="topic-card cyan" id="t3">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">03</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-cyan">Data Concepts</div>
+          <div class="card-title">Population vs Sample Data</div>
+          <div class="card-desc">The fundamental distinction that drives all of inferential statistics</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">Definitions</div>
+          <table class="data-table">
+            <thead><tr><th>Concept</th><th>Definition</th><th>Symbol</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td><span style="color:var(--cyan)">Population</span></td><td>Entire group of interest</td><td>N, μ, σ</td><td>All 8B humans on Earth</td></tr>
+              <tr><td><span style="color:var(--orange)">Sample</span></td><td>Subset of the population</td><td>n, x̄, s</td><td>1000 surveyed people</td></tr>
+              <tr><td><span style="color:var(--green)">Parameter</span></td><td>Metric of a population</td><td>μ (mean), σ</td><td>True avg height of all humans</td></tr>
+              <tr><td><span style="color:var(--purple)">Statistic</span></td><td>Metric of a sample</td><td>x̄ (mean), s</td><td>Avg height of 1000 people</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Key Formulas</div>
+          <div class="formula-box">
+<span class="comment">// Population Mean (parameter)</span>
+μ = (Σxᵢ) / N
+
+<span class="comment">// Sample Mean (statistic)</span>
+x̄ = (Σxᵢ) / n
+
+<span class="comment">// The goal: use x̄ to ESTIMATE μ</span>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">ML Context</div>
+          <div class="info-box">In ML, your training dataset is a <strong>sample</strong> from the real-world <strong>population</strong>. Overfitting means your model learns the sample perfectly but fails on the population. Generalization is the art of inferring population patterns from sample data.</div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Example</div>
+          <div class="example-box">
+            <div class="ex-label">🎯 Example</div>
+            <div class="ex-text">Spam detection: Population = all emails ever sent. Sample = 50,000 labeled emails in your dataset. Your model is trained on the sample and must generalize to the population (unseen emails).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T4 -->
+    <div class="topic-card orange" id="t4">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">04</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-orange">Central Tendency</div>
+          <div class="card-title">Measure of Central Tendency</div>
+          <div class="card-desc">Mean, Median, Mode — finding the center of your data</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">The Three Measures</div>
+          <table class="data-table">
+            <thead><tr><th>Measure</th><th>Formula</th><th>Best When</th><th>Weakness</th></tr></thead>
+            <tbody>
+              <tr><td><span style="color:var(--cyan)">Mean (x̄)</span></td><td>Σx / n</td><td>Symmetric data</td><td>Sensitive to outliers</td></tr>
+              <tr><td><span style="color:var(--orange)">Median</span></td><td>Middle value</td><td>Skewed data</td><td>Ignores magnitude</td></tr>
+              <tr><td><span style="color:var(--green)">Mode</span></td><td>Most frequent</td><td>Categorical data</td><td>May not be unique</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Calculation Example</div>
+          <div class="formula-box">
+<span class="comment">// Dataset: [2, 4, 4, 6, 8, 10, 100]</span>
+
+<span class="keyword">Mean</span>  = (2+4+4+6+8+10+100) / 7 = <span class="val">19.14</span>  ← skewed by 100
+<span class="keyword">Median</span>= 6                          ← robust to outlier
+<span class="keyword">Mode</span>  = 4                          ← appears twice
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Skewness Effect on Measures</div>
+          <div class="formula-box">
+<span class="comment">// Symmetric:    Mode ≈ Median ≈ Mean</span>
+<span class="comment">// Right-skewed: Mode < Median < Mean</span>
+<span class="comment">// Left-skewed:  Mean < Median < Mode</span>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">ML Application</div>
+          <div class="info-box">Feature imputation: missing values filled with <strong>mean</strong> (normal features), <strong>median</strong> (skewed/outlier-prone), or <strong>mode</strong> (categorical features). Wrong choice introduces bias into your model.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T5 -->
+    <div class="topic-card orange" id="t5">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">05</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-orange">Dispersion</div>
+          <div class="card-title">Measure of Dispersion</div>
+          <div class="card-desc">Range, Variance, IQR — how spread out is your data?</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">Why Dispersion Matters</div>
+          <div class="section-text">
+            <p>Two datasets can have the same mean but completely different spreads. Knowing only the center without the spread is dangerously misleading in ML.</p>
+          </div>
+          <div class="formula-box">
+<span class="comment">// Same mean (5), very different spread:</span>
+Dataset A: [5, 5, 5, 5, 5]     → Variance = 0
+Dataset B: [1, 2, 5, 8, 9]     → Variance = 8.5
+Dataset C: [−100, 0, 5, 10, 110] → Variance = huge
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Key Measures</div>
+          <table class="data-table">
+            <thead><tr><th>Measure</th><th>Formula</th><th>Unit</th><th>Use Case</th></tr></thead>
+            <tbody>
+              <tr><td><span style="color:var(--cyan)">Range</span></td><td>max − min</td><td>Same as data</td><td>Quick spread check</td></tr>
+              <tr><td><span style="color:var(--orange)">Variance (σ²)</span></td><td>Σ(xᵢ−μ)²/N</td><td>Squared units</td><td>Math operations</td></tr>
+              <tr><td><span style="color:var(--green)">Std Dev (σ)</span></td><td>√variance</td><td>Same as data</td><td>Interpretable spread</td></tr>
+              <tr><td><span style="color:var(--purple)">IQR</span></td><td>Q3 − Q1</td><td>Same as data</td><td>Robust to outliers</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Example</div>
+          <div class="example-box">
+            <div class="ex-label">📊 Dataset: Exam Scores [70, 75, 80, 85, 90]</div>
+            <div class="ex-text">
+              Mean = 80<br>
+              Range = 90 − 70 = <strong>20</strong><br>
+              Variance = [(70−80)² + (75−80)² + (80−80)² + (85−80)² + (90−80)²] / 5 = [100+25+0+25+100]/5 = <strong>50</strong><br>
+              Std Dev = √50 ≈ <strong>7.07</strong><br>
+              IQR = 87.5 − 72.5 = <strong>15</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T6 -->
+    <div class="topic-card orange" id="t6">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">06</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-orange">Dispersion</div>
+          <div class="card-title">Why Sample Variance is Divided by (n−1)?</div>
+          <div class="card-desc">Bessel's correction — making the sample variance an unbiased estimator</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">The Problem</div>
+          <div class="section-text">
+            <p>When computing variance from a sample, using <code>n</code> in the denominator gives a <span class="o">biased estimator</span> — it systematically underestimates the true population variance. Dividing by <code>n−1</code> corrects this bias.</p>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Formulas</div>
+          <div class="formula-box">
+<span class="comment">// Population Variance (use when you have ALL data)</span>
+σ² = Σ(xᵢ − μ)² / <span class="val">N</span>
+
+<span class="comment">// Sample Variance (use when working with a sample)</span>
+s² = Σ(xᵢ − x̄)² / <span class="val">(n − 1)</span>
+
+<span class="comment">// The "1" lost = degrees of freedom</span>
+<span class="comment">// x̄ is calculated FROM the sample, using up 1 degree of freedom</span>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Intuition</div>
+          <div class="info-box">
+            <strong>Degrees of Freedom:</strong> If you know the mean of n values, you only need n−1 values to reconstruct all of them — the last value is determined. So you're effectively computing variance from n−1 <em>free</em> pieces of information. Dividing by n−1 compensates for this, making <code>s²</code> an unbiased estimator of σ².
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Example</div>
+          <div class="example-box">
+            <div class="ex-label">🧮 Sample: [2, 4, 6] → x̄ = 4</div>
+            <div class="ex-text">
+              <strong>Wrong (÷n):</strong> s² = [(2−4)²+(4−4)²+(6−4)²] / 3 = 8/3 = 2.67<br>
+              <strong>Correct (÷n−1):</strong> s² = 8/2 = <strong>4.0</strong><br>
+              Using n−1 gives a larger (more honest) estimate of spread.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T7 -->
+    <div class="topic-card orange" id="t7">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">07</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-orange">Dispersion</div>
+          <div class="card-title">Standard Deviation</div>
+          <div class="card-desc">The most important measure of spread — interpretable in original units</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">Definition & Formula</div>
+          <div class="formula-box">
+<span class="comment">// Standard Deviation = square root of variance</span>
+σ = √[ Σ(xᵢ − μ)² / N ]   <span class="comment">← population</span>
+s = √[ Σ(xᵢ − x̄)² / (n−1) ] <span class="comment">← sample</span>
+
+<span class="comment">// Interpretation: "on average, data points are ±σ from the mean"</span>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Empirical Rule (68-95-99.7)</div>
+          <div class="formula-box">
+<span class="comment">// For normal distributions:</span>
+μ ± 1σ  → covers <span class="val">~68%</span> of data
+μ ± 2σ  → covers <span class="val">~95%</span> of data  
+μ ± 3σ  → covers <span class="val">~99.7%</span> of data
+<span class="comment">// Data beyond 3σ = outliers</span>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Example</div>
+          <div class="example-box">
+            <div class="ex-label">📐 Human heights: μ=170cm, σ=10cm</div>
+            <div class="ex-text">
+              68% of people are between <strong>160–180 cm</strong> (170 ± 10)<br>
+              95% of people are between <strong>150–190 cm</strong> (170 ± 20)<br>
+              A person who is 205 cm is ~3.5σ above mean — an outlier.
+            </div>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">ML Use Cases</div>
+          <ul class="key-list">
+            <li><strong>Z-score normalization:</strong> z = (x − μ) / σ — scales features for gradient descent</li>
+            <li><strong>Outlier detection:</strong> flag points beyond 3σ</li>
+            <li><strong>Regularization:</strong> weight initialization often uses σ from Xavier/He init</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- T8 -->
+    <div class="topic-card green" id="t8">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">08</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-green">Variables</div>
+          <div class="card-title">What Are Variables?</div>
+          <div class="card-desc">Types of variables and how they affect model choice</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">Variable Types</div>
+          <table class="data-table">
+            <thead><tr><th>Type</th><th>Subtype</th><th>Examples</th><th>ML Treatment</th></tr></thead>
+            <tbody>
+              <tr><td rowspan="2" style="color:var(--cyan)">Quantitative<br>(Numerical)</td><td>Continuous</td><td>Height, temp, salary</td><td>Normalize, use as-is</td></tr>
+              <tr><td>Discrete</td><td>Count of items, age</td><td>May need log-transform</td></tr>
+              <tr><td rowspan="2" style="color:var(--orange)">Qualitative<br>(Categorical)</td><td>Nominal</td><td>Color, gender, city</td><td>One-hot encoding</td></tr>
+              <tr><td>Ordinal</td><td>Rating (1-5), rank</td><td>Label encoding</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Independent vs Dependent</div>
+          <div class="formula-box">
+<span class="keyword">Independent Variable</span> (Feature/Input, X):
+  → The variable you manipulate / use as input
+  → e.g., house size, location, num_rooms
+
+<span class="keyword">Dependent Variable</span> (Target/Output, y):
+  → The outcome you're trying to predict
+  → e.g., house price
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Example</div>
+          <div class="example-box">
+            <div class="ex-label">🏠 House Price Prediction</div>
+            <div class="ex-text">
+              <strong>Independent (X):</strong> sqft (continuous), num_rooms (discrete), neighborhood (nominal), condition (ordinal)<br>
+              <strong>Dependent (y):</strong> price (continuous)<br>
+              Each variable type needs different preprocessing!
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T9 -->
+    <div class="topic-card green" id="t9">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">09</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-green">Variables</div>
+          <div class="card-title">What Are Random Variables?</div>
+          <div class="card-desc">Variables whose outcomes are determined by chance — the bridge to probability</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">Definition</div>
+          <div class="section-text">
+            <p>A <strong>random variable</strong> is a variable whose value is the numerical outcome of a random phenomenon. It's a function that maps outcomes of a random experiment to real numbers.</p>
+          </div>
+          <div class="formula-box">
+<span class="comment">// Notation: uppercase X = random variable</span>
+<span class="comment">//           lowercase x = specific value/realization</span>
+
+X = "number of heads in 3 coin flips"
+P(X = 0) = 1/8,  P(X = 1) = 3/8
+P(X = 2) = 3/8,  P(X = 3) = 1/8
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Discrete vs Continuous</div>
+          <table class="data-table">
+            <thead><tr><th>Type</th><th>Description</th><th>Characterized by</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td><span style="color:var(--cyan)">Discrete RV</span></td><td>Countable outcomes</td><td>PMF: P(X = x)</td><td>Dice roll, email spam count</td></tr>
+              <tr><td><span style="color:var(--orange)">Continuous RV</span></td><td>Uncountable outcomes</td><td>PDF: f(x), CDF: F(x)</td><td>Height, temperature, probability score</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Expected Value & Variance</div>
+          <div class="formula-box">
+<span class="comment">// Expected Value (mean of RV)</span>
+E[X] = Σ xᵢ · P(xᵢ)         <span class="comment">← discrete</span>
+E[X] = ∫ x · f(x) dx          <span class="comment">← continuous</span>
+
+<span class="comment">// Variance of RV</span>
+Var(X) = E[(X − μ)²] = E[X²] − (E[X])²
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">ML Connection</div>
+          <div class="info-box">In ML, the model output (prediction) is a random variable. The loss function is also a random variable. Training minimizes <strong>E[Loss]</strong> — the expected loss over the data distribution. Understanding RVs is essential for probabilistic models like Naive Bayes, Gaussian Processes, and Variational Autoencoders.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T10 -->
+    <div class="topic-card green" id="t10">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">10</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-green">Descriptive</div>
+          <div class="card-title">Histograms</div>
+          <div class="card-desc">Visualizing data distributions — the first step in every EDA</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">What is a Histogram?</div>
+          <div class="section-text">
+            <p>A <strong>histogram</strong> is a bar chart that shows the frequency distribution of a dataset by grouping data into <span class="g">bins</span> (intervals). Unlike a bar chart, the bars are <em>adjacent</em> (no gaps) because the data is continuous.</p>
+          </div>
+          <div style="padding:12px 0">
+            <div class="dist-visual" id="histViz">
+              <div class="dist-bar" style="height:20%;background:var(--cyan);opacity:0.6"></div>
+              <div class="dist-bar" style="height:35%;background:var(--cyan);opacity:0.7"></div>
+              <div class="dist-bar" style="height:60%;background:var(--cyan);opacity:0.8"></div>
+              <div class="dist-bar" style="height:85%;background:var(--cyan)"></div>
+              <div class="dist-bar" style="height:100%;background:var(--cyan)"></div>
+              <div class="dist-bar" style="height:90%;background:var(--cyan)"></div>
+              <div class="dist-bar" style="height:70%;background:var(--cyan);opacity:0.9"></div>
+              <div class="dist-bar" style="height:45%;background:var(--cyan);opacity:0.75"></div>
+              <div class="dist-bar" style="height:25%;background:var(--cyan);opacity:0.65"></div>
+              <div class="dist-bar" style="height:10%;background:var(--cyan);opacity:0.5"></div>
+            </div>
+            <div style="font-family:'Fira Code',monospace;font-size:10px;color:var(--text-muted);text-align:center">Normal-shaped histogram (bell curve)</div>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Key Concepts</div>
+          <ul class="key-list">
+            <li><strong>Bins/Buckets:</strong> The intervals that group data (e.g., 0–10, 10–20, ...)</li>
+            <li><strong>Frequency:</strong> Count of data points in each bin</li>
+            <li><strong>Bin width:</strong> Too wide = lose detail; too narrow = too noisy (overfitting!)</li>
+            <li><strong>Skewness:</strong> Tail direction reveals data asymmetry</li>
+          </ul>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Example</div>
+          <div class="example-box">
+            <div class="ex-label">📊 Age distribution of users [18, 19, 22, 25, 25, 30, 35, 42, 55]</div>
+            <div class="ex-text">
+              Bin 15–25: ||||| (4 users)<br>
+              Bin 25–35: ||| (3 users)<br>
+              Bin 35–45: | (1 user)<br>
+              Bin 45–55: | (1 user)<br>
+              → <strong>Right-skewed</strong> distribution — most users are young
+            </div>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Python Quick Code</div>
+          <div class="formula-box">
+<span class="keyword">import</span> matplotlib.pyplot as plt
+plt.hist(data, bins=<span class="val">20</span>, edgecolor=<span class="val">'black'</span>)
+plt.title(<span class="val">'Distribution of Feature X'</span>)
+plt.show()
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T11 -->
+    <div class="topic-card green" id="t11">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">11</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-green">Descriptive</div>
+          <div class="card-title">Percentile & Quartiles</div>
+          <div class="card-desc">Locating where a data point stands relative to the full distribution</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">Percentile</div>
+          <div class="section-text">
+            <p>The <strong>p-th percentile</strong> is the value below which p% of data falls. If you score in the 90th percentile on a test, you did better than 90% of test-takers.</p>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Quartiles</div>
+          <table class="data-table">
+            <thead><tr><th>Quartile</th><th>Percentile</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td><span style="color:var(--cyan)">Q1 (1st quartile)</span></td><td>25th</td><td>Bottom 25% of data</td></tr>
+              <tr><td><span style="color:var(--orange)">Q2 (2nd quartile)</span></td><td>50th</td><td>Median — middle value</td></tr>
+              <tr><td><span style="color:var(--green)">Q3 (3rd quartile)</span></td><td>75th</td><td>Top 25% starts here</td></tr>
+              <tr><td><span style="color:var(--purple)">IQR</span></td><td>Q3 − Q1</td><td>Middle 50% spread</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Outlier Detection via IQR</div>
+          <div class="formula-box">
+<span class="comment">// Fence method for outlier detection:</span>
+Lower Fence = Q1 − <span class="val">1.5</span> × IQR
+Upper Fence = Q3 + <span class="val">1.5</span> × IQR
+
+<span class="comment">// Points outside fences → outliers</span>
+<span class="comment">// Used in box plots (whiskers)</span>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Example</div>
+          <div class="example-box">
+            <div class="ex-label">📈 Dataset (sorted): [3, 5, 7, 8, 9, 11, 13, 15, 18, 20]</div>
+            <div class="ex-text">
+              Q1 = 7 (25th percentile) | Q2 = 10 (median) | Q3 = 15 (75th percentile)<br>
+              IQR = 15 − 7 = <strong>8</strong><br>
+              Lower fence = 7 − 12 = −5 | Upper fence = 15 + 12 = <strong>27</strong><br>
+              No outliers in this dataset.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T12 -->
+    <div class="topic-card green" id="t12">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">12</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-green">Descriptive</div>
+          <div class="card-title">5-Number Summary</div>
+          <div class="card-desc">Min, Q1, Median, Q3, Max — complete distributional overview</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">The Five Numbers</div>
+          <div class="formula-box">
+<span class="comment">// For any dataset, compute:</span>
+1. <span class="keyword">Minimum</span>  → smallest value
+2. <span class="keyword">Q1</span>       → 25th percentile
+3. <span class="keyword">Median</span>   → 50th percentile (middle)
+4. <span class="keyword">Q3</span>       → 75th percentile  
+5. <span class="keyword">Maximum</span>  → largest value
+
+<span class="comment">// Together they define the Box Plot</span>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Box Plot Anatomy</div>
+          <div class="section-text">
+            <p>The <strong>box plot</strong> visualizes the 5-number summary. The box spans Q1 to Q3 (IQR), the line inside is the median, and whiskers extend to min/max (or 1.5×IQR fences). Points outside whiskers are outliers (plotted as dots).</p>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Example</div>
+          <div class="example-box">
+            <div class="ex-label">📦 Dataset: [2, 4, 6, 7, 8, 9, 10, 12, 14, 60]</div>
+            <div class="ex-text">
+              Min=2 | Q1=6 | Median=8.5 | Q3=12 | Max=60<br>
+              IQR=6 | Upper fence = 12+9 = 21<br>
+              → <strong>60 is an outlier</strong> (above upper fence)<br>
+              Mean=13.2 vs Median=8.5 → mean pulled right by outlier
+            </div>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Python</div>
+          <div class="formula-box">
+<span class="keyword">import</span> numpy as np
+data = [<span class="val">2,4,6,7,8,9,10,12,14,60</span>]
+summary = np.percentile(data, [<span class="val">0,25,50,75,100</span>])
+<span class="comment"># → [2, 6, 8.5, 12, 60]</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T13 -->
+    <div class="topic-card purple" id="t13">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">13</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-purple">Relationships</div>
+          <div class="card-title">Correlation & Covariance</div>
+          <div class="card-desc">Measuring the relationship between two variables — crucial for feature selection</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">Covariance</div>
+          <div class="section-text">
+            <p><strong>Covariance</strong> measures the direction of the linear relationship between two variables. Positive = they move together; negative = they move opposite.</p>
+          </div>
+          <div class="formula-box">
+<span class="comment">// Covariance formula</span>
+Cov(X,Y) = Σ[(xᵢ − x̄)(yᵢ − ȳ)] / (n − 1)
+
+<span class="comment">// Limitation: scale-dependent → hard to interpret magnitude</span>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Pearson Correlation (r)</div>
+          <div class="section-text">
+            <p><strong>Correlation</strong> normalizes covariance to the range [−1, +1], making it scale-independent and interpretable.</p>
+          </div>
+          <div class="formula-box">
+<span class="comment">// Pearson Correlation Coefficient</span>
+r = Cov(X,Y) / (σₓ · σᵧ)
+
+r = +1 → perfect positive linear
+r =  0 → no linear relationship
+r = −1 → perfect negative linear
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Interpretation Guide</div>
+          <table class="data-table">
+            <thead><tr><th>|r| value</th><th>Strength</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td>0.9 – 1.0</td><td><span style="color:var(--green)">Very Strong</span></td><td>Height & weight</td></tr>
+              <tr><td>0.7 – 0.9</td><td><span style="color:var(--cyan)">Strong</span></td><td>Hours studied & grade</td></tr>
+              <tr><td>0.5 – 0.7</td><td><span style="color:var(--orange)">Moderate</span></td><td>Income & happiness</td></tr>
+              <tr><td>0.0 – 0.5</td><td><span style="color:var(--text-muted)">Weak</span></td><td>Shoe size & IQ</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Critical Warning</div>
+          <div class="warn-box">⚠️ <strong>Correlation ≠ Causation.</strong> Ice cream sales and drowning rates are highly correlated (r ≈ 0.85) — because both increase in summer. Always look for confounding variables. In ML, correlated features may be redundant and can be removed (multicollinearity).</div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Example</div>
+          <div class="example-box">
+            <div class="ex-label">🏡 House size (X) vs Price (Y)</div>
+            <div class="ex-text">
+              X = [1000, 1500, 2000, 2500, 3000] sqft<br>
+              Y = [200k, 280k, 350k, 420k, 500k]<br>
+              Cov(X,Y) = very large (scale-dependent)<br>
+              r ≈ <strong>+0.998</strong> → near-perfect positive correlation
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROBABILITY SECTION -->
+    <div class="section-divider">
+      <div class="divider-label">Probability Theory</div>
+      <div class="divider-line"></div>
+      <div class="divider-badge tag-orange">3 topics</div>
+    </div>
+
+    <!-- T14 -->
+    <div class="topic-card orange" id="t14">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">14</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-orange">Probability</div>
+          <div class="card-title">Addition Rule (Mutually Exclusive)</div>
+          <div class="card-desc">P(A or B) — computing the probability of either event occurring</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">The Rules</div>
+          <div class="formula-box">
+<span class="comment">// Mutually Exclusive (cannot happen together)</span>
+P(A ∪ B) = P(A) + P(B)
+
+<span class="comment">// Non-Mutually Exclusive (can overlap)</span>
+P(A ∪ B) = P(A) + P(B) − P(A ∩ B)
+
+<span class="comment">// Subtract intersection to avoid double-counting</span>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Examples</div>
+          <div class="example-box">
+            <div class="ex-label">🎲 Mutually Exclusive: Roll a die — P(1 or 2)?</div>
+            <div class="ex-text">P(1) = 1/6, P(2) = 1/6. Can't roll both → P(1 or 2) = 1/6 + 1/6 = <strong>2/6 = 1/3</strong></div>
+          </div>
+          <div class="example-box">
+            <div class="ex-label">🃏 Non-Exclusive: Cards — P(King or Heart)?</div>
+            <div class="ex-text">P(King) = 4/52, P(Heart) = 13/52, P(King of Hearts) = 1/52<br>P(King or Heart) = 4/52 + 13/52 − 1/52 = <strong>16/52 ≈ 0.308</strong></div>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">ML Application</div>
+          <div class="info-box">In multi-class classification, if classes are mutually exclusive (one image = one label), then P(Cat or Dog) = P(Cat) + P(Dog). Softmax output satisfies: Σ P(class_i) = 1.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T15 -->
+    <div class="topic-card orange" id="t15">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">15</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-orange">Probability</div>
+          <div class="card-title">Multiplication Rule</div>
+          <div class="card-desc">P(A and B) — computing the probability of both events occurring</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">The Rules</div>
+          <div class="formula-box">
+<span class="comment">// Independent Events (one doesn't affect the other)</span>
+P(A ∩ B) = P(A) × P(B)
+
+<span class="comment">// Dependent Events (conditional probability)</span>
+P(A ∩ B) = P(A) × P(B | A)
+<span class="comment">// P(B|A) = "probability of B given A already occurred"</span>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Conditional Probability</div>
+          <div class="formula-box">
+<span class="comment">// P(B | A) = P(A ∩ B) / P(A)</span>
+
+Example: P(spam | contains "free")
+= P(spam AND "free") / P("free")
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Examples</div>
+          <div class="example-box">
+            <div class="ex-label">🎲 Independent: Two coin flips — P(H and H)?</div>
+            <div class="ex-text">P(H) × P(H) = 0.5 × 0.5 = <strong>0.25</strong></div>
+          </div>
+          <div class="example-box">
+            <div class="ex-label">🃏 Dependent: Draw 2 aces from a deck without replacement</div>
+            <div class="ex-text">P(1st ace) = 4/52. P(2nd ace | 1st was ace) = 3/51<br>P(both aces) = (4/52) × (3/51) = <strong>12/2652 ≈ 0.0045</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T16 -->
+    <div class="topic-card orange" id="t16">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">16</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-orange">Probability</div>
+          <div class="card-title">The Relationship Between Probability & Statistics</div>
+          <div class="card-desc">Two sides of the same coin — probability predicts, statistics infers</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">Forward vs Inverse Problem</div>
+          <table class="data-table">
+            <thead><tr><th>Discipline</th><th>Direction</th><th>Known</th><th>Find</th></tr></thead>
+            <tbody>
+              <tr><td><span style="color:var(--cyan)">Probability</span></td><td>Forward</td><td>Population model</td><td>Predict samples</td></tr>
+              <tr><td><span style="color:var(--orange)">Statistics</span></td><td>Inverse</td><td>Observed samples</td><td>Infer population</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-section">
+          <div class="section-label">The Connection</div>
+          <div class="info-box">
+            <strong>Probability</strong> → "If a coin is fair, what's the probability of 8 heads in 10 flips?"<br>
+            <strong>Statistics</strong> → "I got 8 heads in 10 flips. Is the coin fair?"<br><br>
+            Statistics uses probability as its mathematical language. The p-value, confidence intervals, and likelihood functions are all probability-based tools used for statistical inference.
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">In ML</div>
+          <ul class="key-list">
+            <li><strong>Probability:</strong> "Given my trained model, P(email is spam) = 0.87"</li>
+            <li><strong>Statistics:</strong> "Given 1000 labeled emails, estimate the optimal model parameters"</li>
+            <li>Maximum Likelihood Estimation (MLE) is the bridge — use probability to write the likelihood, then use statistics (optimization) to find the best parameters</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- DISTRIBUTIONS SECTION -->
+    <div class="section-divider">
+      <div class="divider-label">Probability Distributions</div>
+      <div class="divider-line"></div>
+      <div class="divider-badge tag-green">10 topics</div>
+    </div>
+
+    <!-- T17 -->
+    <div class="topic-card green" id="t17">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">17</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-green">Distributions</div>
+          <div class="card-title">Types of Probability Distributions</div>
+          <div class="card-desc">Overview of the distribution landscape — choosing the right one for your data</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">Distribution Map</div>
+          <table class="data-table">
+            <thead><tr><th>Distribution</th><th>Type</th><th>Use Case</th></tr></thead>
+            <tbody>
+              <tr><td><span style="color:var(--cyan)">Bernoulli</span></td><td>Discrete</td><td>Single coin flip, binary outcome</td></tr>
+              <tr><td><span style="color:var(--cyan)">Binomial</span></td><td>Discrete</td><td>n coin flips, count of successes</td></tr>
+              <tr><td><span style="color:var(--cyan)">Poisson</span></td><td>Discrete</td><td>Count events in fixed interval</td></tr>
+              <tr><td><span style="color:var(--orange)">Normal</span></td><td>Continuous</td><td>Heights, errors, most natural data</td></tr>
+              <tr><td><span style="color:var(--orange)">Uniform</span></td><td>Both</td><td>Random initialization, equal probability</td></tr>
+              <tr><td><span style="color:var(--orange)">Log-Normal</span></td><td>Continuous</td><td>Stock prices, income, skewed data</td></tr>
+              <tr><td><span style="color:var(--green)">Power Law</span></td><td>Continuous</td><td>Word frequency, internet traffic</td></tr>
+              <tr><td><span style="color:var(--green)">Pareto</span></td><td>Continuous</td><td>Wealth, 80/20 rule</td></tr>
+              <tr><td><span style="color:var(--purple)">Student's t</span></td><td>Continuous</td><td>Small sample hypothesis testing</td></tr>
+              <tr><td><span style="color:var(--purple)">Chi-Square</span></td><td>Continuous</td><td>Categorical data testing</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-section">
+          <div class="section-label">PMF vs PDF vs CDF</div>
+          <div class="formula-box">
+<span class="keyword">PMF</span> (Prob Mass Function)    → P(X=x),  discrete RVs
+<span class="keyword">PDF</span> (Prob Density Function)  → f(x),    continuous RVs
+<span class="keyword">CDF</span> (Cumul. Distribution Fn) → P(X ≤ x), both types
+<span class="comment">// CDF always goes from 0 to 1</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T18 -->
+    <div class="topic-card green" id="t18">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">18</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-green">Distribution</div>
+          <div class="card-title">Bernoulli Distribution</div>
+          <div class="card-desc">The simplest distribution — a single trial with two outcomes</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">Definition & PMF</div>
+          <div class="section-text">
+            <p>Models a single experiment with exactly two outcomes: success (1) or failure (0). Parameterized by <strong>p</strong> = probability of success.</p>
+          </div>
+          <div class="formula-box">
+<span class="comment">// PMF</span>
+P(X = 1) = p
+P(X = 0) = 1 − p  (also written as q)
+
+<span class="comment">// Mean and Variance</span>
+E[X] = p
+Var(X) = p(1−p)   <span class="comment">← maximized at p=0.5</span>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Example</div>
+          <div class="example-box">
+            <div class="ex-label">🎯 Email spam classifier (single email)</div>
+            <div class="ex-text">
+              p = 0.3 (30% of emails are spam)<br>
+              P(email is spam) = <strong>0.3</strong><br>
+              P(email is not spam) = <strong>0.7</strong><br>
+              E[X] = 0.3, Var(X) = 0.3 × 0.7 = <strong>0.21</strong>
+            </div>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">ML Connection</div>
+          <div class="info-box">Binary classification outputs follow Bernoulli distribution. <strong>Binary cross-entropy loss</strong> is the negative log-likelihood of a Bernoulli distribution — this is why we use it for classification!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T19 -->
+    <div class="topic-card green" id="t19">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">19</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-green">Distribution</div>
+          <div class="card-title">Binomial Distribution</div>
+          <div class="card-desc">n independent Bernoulli trials — how many successes do you get?</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">PMF & Parameters</div>
+          <div class="formula-box">
+<span class="comment">// X ~ Binomial(n, p)</span>
+<span class="comment">// n = number of trials, p = success probability</span>
+
+P(X = k) = C(n,k) · pᵏ · (1−p)^(n−k)
+
+<span class="comment">// where C(n,k) = n! / (k! · (n−k)!)  → combinations</span>
+
+E[X]   = n · p
+Var(X) = n · p · (1−p)
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Example</div>
+          <div class="example-box">
+            <div class="ex-label">🪙 Fair coin flipped 10 times — P(exactly 6 heads)?</div>
+            <div class="ex-text">
+              n=10, k=6, p=0.5<br>
+              P(X=6) = C(10,6) × 0.5⁶ × 0.5⁴<br>
+              = 210 × 0.015625 × 0.0625 = <strong>0.2051 ≈ 20.5%</strong><br>
+              E[X] = 10 × 0.5 = 5, Var = 10 × 0.5 × 0.5 = 2.5
+            </div>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">ML Application</div>
+          <div class="info-box">Used in <strong>A/B testing</strong>: "Out of 1000 users, 540 clicked on version B. Is this significantly better than version A's 50% rate?" Model as Binomial(1000, 0.5) and test.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T20 -->
+    <div class="topic-card green" id="t20">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">20</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-green">Distribution</div>
+          <div class="card-title">Poisson Distribution</div>
+          <div class="card-desc">Count of rare events in a fixed interval — time, space, or area</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">PMF & Parameters</div>
+          <div class="formula-box">
+<span class="comment">// X ~ Poisson(λ)   λ = average rate (events per interval)</span>
+
+P(X = k) = (e^−λ · λᵏ) / k!
+
+<span class="comment">// Special property: Mean = Variance = λ</span>
+E[X] = λ
+Var(X) = λ
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">When to Use Poisson</div>
+          <ul class="key-list">
+            <li>Events are rare and independent</li>
+            <li>Fixed observation interval (time, area, volume)</li>
+            <li>Average rate λ is known and constant</li>
+            <li>Events can't occur simultaneously</li>
+          </ul>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Example</div>
+          <div class="example-box">
+            <div class="ex-label">📧 Server receives avg 3 requests/minute (λ=3)</div>
+            <div class="ex-text">
+              P(exactly 5 requests in 1 min) = e⁻³ × 3⁵ / 5!<br>
+              = 0.0498 × 243 / 120 = <strong>0.1008 ≈ 10.1%</strong><br><br>
+              Real use cases: website traffic modeling, rare disease counts, defects per unit, customer arrivals
+            </div>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Relationship to Binomial</div>
+          <div class="info-box">Poisson is the limit of Binomial as n → ∞ and p → 0, with λ = np constant. When n is very large and p is very small, use Poisson instead of Binomial.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T21 -->
+    <div class="topic-card cyan" id="t21">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">21</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-cyan">Distribution</div>
+          <div class="card-title">Normal / Gaussian Distribution</div>
+          <div class="card-desc">The most important distribution in statistics — the bell curve</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">PDF & Parameters</div>
+          <div class="formula-box">
+<span class="comment">// X ~ N(μ, σ²)</span>
+
+f(x) = (1 / σ√2π) · exp[−(x−μ)² / 2σ²]
+
+μ = mean (center of bell)
+σ = standard deviation (width of bell)
+
+<span class="comment">// Empirical rule: 68-95-99.7%</span>
+μ ± σ  → 68.27%  of data
+μ ± 2σ → 95.45%  of data
+μ ± 3σ → 99.73%  of data
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Why it's Everywhere</div>
+          <ul class="key-list">
+            <li>Central Limit Theorem: sum of many independent RVs → Normal</li>
+            <li>Natural phenomena: height, weight, IQ, measurement errors</li>
+            <li>Mathematically convenient: closed-form integrals, easy to work with</li>
+            <li>Maximum entropy: the "most uncertain" distribution with known mean & variance</li>
+          </ul>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Example</div>
+          <div class="example-box">
+            <div class="ex-label">📏 Human heights: N(μ=170cm, σ=10cm)</div>
+            <div class="ex-text">
+              68% of people: 160–180 cm<br>
+              95% of people: 150–190 cm<br>
+              P(person > 190 cm) ≈ 2.5%<br>
+              P(person between 165–175) ≈ 38.3%
+            </div>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">ML Assumptions</div>
+          <div class="warn-box">Many ML algorithms assume Gaussian data: Linear Regression (errors), LDA (feature distributions), Gaussian Naive Bayes. Violating this assumption reduces performance. Always check with a Q-Q plot or Shapiro-Wilk test.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T22 -->
+    <div class="topic-card cyan" id="t22">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">22</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-cyan">Distribution</div>
+          <div class="card-title">Standard Normal Distribution & Z-Score</div>
+          <div class="card-desc">Standardizing any normal distribution to N(0,1)</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">Standardization</div>
+          <div class="formula-box">
+<span class="comment">// Z-Score: how many standard deviations from the mean?</span>
+z = (x − μ) / σ
+
+<span class="comment">// Standard Normal: N(0, 1)  — mean=0, std=1</span>
+<span class="comment">// After transformation, ANY normal → standard normal</span>
+
+<span class="comment">// Use Z-table to find probabilities</span>
+P(Z < 1.96) ≈ 0.975   <span class="comment">← 95% CI uses z=1.96</span>
+P(Z < 2.58) ≈ 0.995   <span class="comment">← 99% CI uses z=2.58</span>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Example</div>
+          <div class="example-box">
+            <div class="ex-label">📚 Exam: μ=70, σ=10. Student scored 85. What percentile?</div>
+            <div class="ex-text">
+              z = (85 − 70) / 10 = <strong>+1.5</strong><br>
+              P(Z &lt; 1.5) = 0.9332 → student is in the <strong>93rd percentile</strong><br>
+              They scored better than 93.32% of students.
+            </div>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">ML: Feature Scaling</div>
+          <div class="info-box">Z-score normalization (StandardScaler) transforms features to N(0,1). This ensures gradient descent converges faster and no feature dominates due to scale. Essential before SVM, KNN, PCA, and logistic regression.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T23 -->
+    <div class="topic-card cyan" id="t23">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">23</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-cyan">Distribution</div>
+          <div class="card-title">Uniform Distribution</div>
+          <div class="card-desc">Equal probability for all values — the "fairest" distribution</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">Discrete & Continuous</div>
+          <div class="formula-box">
+<span class="comment">// Discrete Uniform: X ∈ {1, 2, ..., n}</span>
+P(X = x) = 1/n    for all x in range
+
+<span class="comment">// Continuous Uniform: X ~ U(a, b)</span>
+f(x) = 1/(b−a)    for a ≤ x ≤ b
+
+E[X] = (a+b)/2
+Var(X) = (b−a)²/12
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Example</div>
+          <div class="example-box">
+            <div class="ex-label">🎲 Fair die: X ~ Uniform(1,6)</div>
+            <div class="ex-text">
+              P(X=1) = P(X=2) = ... = P(X=6) = 1/6<br>
+              E[X] = 3.5 | Var[X] = 35/12 ≈ 2.92
+            </div>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">ML Uses</div>
+          <ul class="key-list">
+            <li><strong>Random initialization:</strong> Xavier/Glorot init uses U(−√k, √k)</li>
+            <li><strong>Hyperparameter search:</strong> uniform sampling over parameter ranges</li>
+            <li><strong>Data augmentation:</strong> random crop at uniform positions</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- T24 -->
+    <div class="topic-card purple" id="t24">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">24</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-purple">Distribution</div>
+          <div class="card-title">Log-Normal Distribution</div>
+          <div class="card-desc">When log(X) is normally distributed — right-skewed, always positive</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">Definition</div>
+          <div class="section-text">
+            <p>X follows a <strong>log-normal distribution</strong> if ln(X) ~ N(μ, σ²). The variable X itself is always <span class="g">positive</span> and <span class="o">right-skewed</span>.</p>
+          </div>
+          <div class="formula-box">
+<span class="comment">// If Y = ln(X) ~ N(μ, σ²), then X ~ LogNormal(μ, σ²)</span>
+
+E[X]   = e^(μ + σ²/2)
+Var(X) = (e^σ² − 1) · e^(2μ+σ²)
+Median = e^μ
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Examples in the Real World</div>
+          <ul class="key-list">
+            <li>Stock prices and financial returns</li>
+            <li>Income and wealth distribution</li>
+            <li>Latency / response times in servers</li>
+            <li>Size of files, duration of phone calls</li>
+          </ul>
+        </div>
+        <div class="card-section">
+          <div class="section-label">ML Tip</div>
+          <div class="info-box">If your feature is right-skewed and always positive, apply <code>log(x)</code> transformation. The log-transformed feature will be approximately Normal, which works much better with linear models and gradient descent.</div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Example</div>
+          <div class="example-box">
+            <div class="ex-label">💰 Salaries in a company (right-skewed)</div>
+            <div class="ex-text">
+              Most people earn $50–80k. A few executives earn $500k–$5M.<br>
+              Raw salary: heavily right-skewed.<br>
+              log(salary): approximately normal → use for regression models.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T25 -->
+    <div class="topic-card purple" id="t25">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">25</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-purple">Distribution</div>
+          <div class="card-title">Power Law Distribution</div>
+          <div class="card-desc">Heavy tails, scale-free phenomena — the rich get richer</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">Definition</div>
+          <div class="formula-box">
+<span class="comment">// PDF of Power Law</span>
+f(x) = C · x^(−α)    α > 1 (scaling exponent)
+
+<span class="comment">// On log-log plot → straight line</span>
+log f(x) = log C − α · log x
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Key Properties</div>
+          <ul class="key-list">
+            <li><strong>Scale-free:</strong> no characteristic scale; same shape at any zoom level</li>
+            <li><strong>Heavy tail:</strong> extreme values are rare but not impossibly rare</li>
+            <li><strong>Infinite variance</strong> possible (when α ≤ 3)</li>
+          </ul>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Real Examples</div>
+          <table class="data-table">
+            <thead><tr><th>Phenomenon</th><th>Power Law in</th></tr></thead>
+            <tbody>
+              <tr><td>Word frequency (Zipf's Law)</td><td>"The" is 2× more common than 2nd word</td></tr>
+              <tr><td>City populations</td><td>Largest city is ~2× second largest</td></tr>
+              <tr><td>Website traffic</td><td>Top sites get most traffic</td></tr>
+              <tr><td>Social networks</td><td>Few hubs have millions of connections</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-section">
+          <div class="section-label">ML Implication</div>
+          <div class="warn-box">Power law data will break models that assume Normal distributions. Extreme outliers aren't bugs — they're the distribution itself. Handle with log transformation or use tree-based models that handle heavy tails naturally.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T26 -->
+    <div class="topic-card purple" id="t26">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">26</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-purple">Distribution</div>
+          <div class="card-title">Pareto Distribution</div>
+          <div class="card-desc">The 80/20 rule formalized — a specific type of power law</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">Definition & PDF</div>
+          <div class="formula-box">
+<span class="comment">// Pareto(xₘ, α) where xₘ = minimum value, α = shape</span>
+f(x) = α · xₘ^α / x^(α+1)     x ≥ xₘ
+
+E[X]   = α·xₘ / (α−1)    if α > 1
+Var(X) = xₘ²·α / [(α−1)²·(α−2)]  if α > 2
+
+<span class="comment">// Pareto Principle: α ≈ 1.16 → 80/20 rule</span>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">The 80/20 Principle</div>
+          <div class="info-box">
+            The <strong>Pareto Principle</strong>: roughly 80% of effects come from 20% of causes.<br>
+            • 80% of wealth owned by 20% of people<br>
+            • 80% of revenue from 20% of customers<br>
+            • 80% of bugs caused by 20% of code
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">ML Applications</div>
+          <ul class="key-list">
+            <li><strong>Feature importance:</strong> 20% of features often explain 80% of variance</li>
+            <li><strong>Customer value:</strong> top 20% of users generate 80% of revenue</li>
+            <li><strong>Error analysis:</strong> 20% of error types cause 80% of failures</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- HYPOTHESIS TESTING SECTION -->
+    <div class="section-divider">
+      <div class="divider-label">Hypothesis Testing</div>
+      <div class="divider-line"></div>
+      <div class="divider-badge tag-purple">10 topics</div>
+    </div>
+
+    <!-- T27 -->
+    <div class="topic-card cyan" id="t27">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">27</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-cyan">Foundation</div>
+          <div class="card-title">Central Limit Theorem (CLT)</div>
+          <div class="card-desc">The most powerful theorem in statistics — why normal distributions are everywhere</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">The Theorem</div>
+          <div class="info-box">
+            <strong>Central Limit Theorem:</strong> If you take sufficiently large random samples (n ≥ 30) from ANY population with mean μ and finite variance σ², the distribution of sample means x̄ will be approximately Normal, regardless of the original population's distribution.
+          </div>
+          <div class="formula-box">
+<span class="comment">// Sampling Distribution of the Mean</span>
+x̄ ~ N(μ, σ²/n)
+
+<span class="comment">// Standard Error (SE) = standard deviation of x̄</span>
+SE = σ / √n
+
+<span class="comment">// As n → ∞, SE → 0 (more precise estimates)</span>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Why It's Revolutionary</div>
+          <ul class="key-list">
+            <li>Allows hypothesis testing regardless of data distribution</li>
+            <li>Justifies using Z-test/T-test for non-normal populations</li>
+            <li>Explains why averages tend to be normally distributed in practice</li>
+            <li>Foundation for confidence intervals and p-values</li>
+          </ul>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Example</div>
+          <div class="example-box">
+            <div class="ex-label">🎲 Average of 100 dice rolls</div>
+            <div class="ex-text">
+              Single die: Uniform distribution (not normal!)<br>
+              μ=3.5, σ=1.71<br>
+              Average of 100 rolls: x̄ ~ N(3.5, 1.71²/100) = N(3.5, 0.0292)<br>
+              SE = 1.71/√100 = <strong>0.171</strong><br>
+              The average is very tightly distributed around 3.5 despite individual rolls being uniform!
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T28 -->
+    <div class="topic-card cyan" id="t28">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">28</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-cyan">Hypothesis Testing</div>
+          <div class="card-title">Hypothesis Testing & Mechanism</div>
+          <div class="card-desc">The formal framework for making statistical decisions from data</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">The Hypotheses</div>
+          <div class="formula-box">
+<span class="keyword">H₀</span> (Null Hypothesis):      Default assumption; nothing changed
+<span class="keyword">H₁</span> (Alternative Hypothesis): What you're trying to prove
+
+<span class="comment">// Example: Does the new drug work?</span>
+H₀: Drug has no effect (μ_drug = μ_control)
+H₁: Drug reduces symptoms  (μ_drug < μ_control)
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">The 5-Step Process</div>
+          <table class="data-table">
+            <thead><tr><th>Step</th><th>Action</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>State H₀ and H₁</td><td>H₀: μ=50, H₁: μ≠50</td></tr>
+              <tr><td>2</td><td>Choose significance level α</td><td>α = 0.05 (5% error rate)</td></tr>
+              <tr><td>3</td><td>Compute test statistic</td><td>Z = (x̄ − μ₀) / (σ/√n)</td></tr>
+              <tr><td>4</td><td>Find p-value or critical value</td><td>p = 0.03 (or Z > 1.96)</td></tr>
+              <tr><td>5</td><td>Make decision</td><td>p < α → Reject H₀</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-section">
+          <div class="section-label">One-Tail vs Two-Tail</div>
+          <div class="formula-box">
+<span class="comment">// Two-tailed: H₁: μ ≠ μ₀  (different from, either direction)</span>
+<span class="comment">// One-tailed right: H₁: μ > μ₀  (greater than)</span>
+<span class="comment">// One-tailed left: H₁: μ < μ₀   (less than)</span>
+
+<span class="comment">// For α=0.05:</span>
+Two-tailed: reject if |Z| > 1.96
+One-tailed: reject if Z > 1.645 (or < -1.645)
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T29 -->
+    <div class="topic-card orange" id="t29">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">29</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-orange">Hypothesis Testing</div>
+          <div class="card-title">What is P-Value?</div>
+          <div class="card-desc">The probability of observing results as extreme as yours, assuming H₀ is true</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">Definition</div>
+          <div class="info-box">
+            <strong>P-value</strong> = probability of getting results at least as extreme as observed, assuming the null hypothesis H₀ is true.<br><br>
+            • Small p-value → data is unlikely under H₀ → evidence against H₀<br>
+            • Large p-value → data is plausible under H₀ → no evidence against H₀
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Decision Rule</div>
+          <div class="formula-box">
+<span class="comment">// Standard significance levels (α):</span>
+α = 0.05  → 5% false positive rate  (most common)
+α = 0.01  → 1% (more strict)
+α = 0.001 → 0.1% (very strict)
+
+<span class="comment">// Decision:</span>
+<span class="keyword">if</span> p-value < α  → <span class="val">Reject H₀</span> (statistically significant)
+<span class="keyword">if</span> p-value ≥ α  → <span class="val">Fail to reject H₀</span>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Common Misconceptions</div>
+          <div class="warn-box">
+            ❌ "p-value = probability H₀ is true" (WRONG!)<br>
+            ❌ "p < 0.05 means practically significant" (WRONG!)<br>
+            ✅ "p-value = P(data | H₀ is true)"<br>
+            ✅ Statistical significance ≠ Practical importance<br>
+            With huge n, even tiny trivial differences become "significant."
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Example</div>
+          <div class="example-box">
+            <div class="ex-label">💊 Drug trial: p-value = 0.03</div>
+            <div class="ex-text">
+              "Assuming the drug has no effect (H₀), there is only a 3% chance of seeing results this extreme or more extreme by random chance."<br>
+              Since 0.03 &lt; 0.05 (α), we <strong>reject H₀</strong> and conclude the drug likely has an effect.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T30 -->
+    <div class="topic-card orange" id="t30">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">30</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-orange">Hypothesis Testing</div>
+          <div class="card-title">Z-Test</div>
+          <div class="card-desc">Test population mean when σ is known and n is large</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">When to Use Z-Test</div>
+          <ul class="key-list">
+            <li>Population standard deviation σ is <strong>known</strong></li>
+            <li>Sample size n ≥ 30 (large sample)</li>
+            <li>Population is approximately normal (or CLT applies)</li>
+          </ul>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Test Statistic</div>
+          <div class="formula-box">
+<span class="comment">// One-sample Z-test (testing if mean = μ₀)</span>
+Z = (x̄ − μ₀) / (σ / √n)
+
+<span class="comment">// Two-sample Z-test (testing if two means are equal)</span>
+Z = (x̄₁ − x̄₂) / √(σ₁²/n₁ + σ₂²/n₂)
+
+<span class="comment">// Compare Z to critical values:</span>
+|Z| > 1.96 → reject H₀ at α=0.05 (two-tail)
+|Z| > 2.576 → reject H₀ at α=0.01 (two-tail)
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Example</div>
+          <div class="example-box">
+            <div class="ex-label">📦 Factory claims bags weigh 500g (σ=10g). Sample: n=50, x̄=496g</div>
+            <div class="ex-text">
+              H₀: μ = 500 | H₁: μ ≠ 500 | α = 0.05<br>
+              Z = (496 − 500) / (10/√50) = −4 / 1.414 = <strong>−2.83</strong><br>
+              |Z| = 2.83 > 1.96 → <strong>Reject H₀</strong><br>
+              p-value ≈ 0.0046 &lt; 0.05 → Bags are significantly underweight!
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T31 -->
+    <div class="topic-card purple" id="t31">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">31</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-purple">Distribution</div>
+          <div class="card-title">Student's t-Distribution</div>
+          <div class="card-desc">A heavier-tailed Normal — used when σ is unknown and n is small</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">Why t-Distribution?</div>
+          <div class="section-text">
+            <p>When σ is unknown, we replace it with the sample std <code>s</code>. This introduces additional uncertainty, making the distribution <span class="o">heavier-tailed</span> than Normal. As n increases, t → Normal.</p>
+          </div>
+          <div class="formula-box">
+<span class="comment">// t-distribution parameterized by degrees of freedom (df)</span>
+df = n − 1    <span class="comment">← for one-sample t-test</span>
+
+<span class="comment">// As df → ∞, t-distribution → standard Normal</span>
+<span class="comment">// At df=30, t ≈ Normal (only slightly heavier tails)</span>
+<span class="comment">// At df=5, t is noticeably heavier-tailed</span>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Critical Values Comparison</div>
+          <table class="data-table">
+            <thead><tr><th>df (α=0.05, two-tail)</th><th>t critical value</th><th>Z value</th></tr></thead>
+            <tbody>
+              <tr><td>5</td><td><span style="color:var(--orange)">2.571</span></td><td>1.96</td></tr>
+              <tr><td>10</td><td><span style="color:var(--orange)">2.228</span></td><td>1.96</td></tr>
+              <tr><td>30</td><td><span style="color:var(--cyan)">2.042</span></td><td>1.96</td></tr>
+              <tr><td>∞</td><td><span style="color:var(--green)">1.96</span></td><td>1.96</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Insight</div>
+          <div class="info-box">The t-distribution is "more conservative" — requires stronger evidence to reject H₀ when sample size is small. This is statistically honest: with less data, we should be less confident in our conclusions.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T32 -->
+    <div class="topic-card purple" id="t32">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">32</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-purple">Hypothesis Testing</div>
+          <div class="card-title">T-Test (One-sample, Two-sample, Paired)</div>
+          <div class="card-desc">Hypothesis testing when σ is unknown</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">Three Types</div>
+          <div class="formula-box">
+<span class="comment">// 1. One-Sample t-test: Is mean = μ₀?</span>
+t = (x̄ − μ₀) / (s / √n),   df = n−1
+
+<span class="comment">// 2. Two-Sample (independent) t-test: Are two means equal?</span>
+t = (x̄₁ − x̄₂) / √(s₁²/n₁ + s₂²/n₂),   df = n₁+n₂−2
+
+<span class="comment">// 3. Paired t-test: Before-after on same subjects</span>
+d = x₁ − x₂  (differences)
+t = d̄ / (s_d / √n),   df = n−1
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Example (One-sample)</div>
+          <div class="example-box">
+            <div class="ex-label">📊 Claim: avg study time is 3 hrs. Sample: n=15, x̄=3.5h, s=0.8h</div>
+            <div class="ex-text">
+              H₀: μ = 3 | H₁: μ ≠ 3 | α = 0.05<br>
+              t = (3.5 − 3) / (0.8/√15) = 0.5 / 0.2066 = <strong>2.42</strong><br>
+              df = 14, t-critical = 2.145<br>
+              2.42 > 2.145 → <strong>Reject H₀</strong> — study time differs from 3 hours.
+            </div>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Paired t-test Example</div>
+          <div class="example-box">
+            <div class="ex-label">💊 Blood pressure before & after medication (same 10 patients)</div>
+            <div class="ex-text">
+              Compute differences d = before − after for each patient.<br>
+              If d̄ = 8 mmHg, s_d = 5, n = 10:<br>
+              t = 8 / (5/√10) = 8/1.58 = <strong>5.06</strong> → strongly reject H₀ (medication works)
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T33 -->
+    <div class="topic-card cyan" id="t33">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">33</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-cyan">Comparison</div>
+          <div class="card-title">Z-Test vs T-Test</div>
+          <div class="card-desc">Choosing the right test for your sample size and knowledge of σ</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">Decision Table</div>
+          <table class="data-table">
+            <thead><tr><th>Condition</th><th>Use</th></tr></thead>
+            <tbody>
+              <tr><td>σ known AND n ≥ 30</td><td><span style="color:var(--cyan)">Z-test</span></td></tr>
+              <tr><td>σ unknown AND n ≥ 30</td><td><span style="color:var(--orange)">T-test (acceptable to use Z too)</span></td></tr>
+              <tr><td>σ unknown AND n &lt; 30</td><td><span style="color:var(--orange)">T-test (must use)</span></td></tr>
+              <tr><td>σ known AND n &lt; 30</td><td><span style="color:var(--cyan)">Z-test (if population is normal)</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Key Differences</div>
+          <div class="formula-box">
+<span class="keyword">Z-Test</span>:
+  → Uses σ (population std) — known
+  → Uses standard normal distribution
+  → More appropriate for large samples
+
+<span class="keyword">T-Test</span>:
+  → Uses s (sample std) — estimated from data
+  → Uses t-distribution (heavier tails)
+  → Always appropriate; conservative for small n
+  → Converges to Z as n → ∞
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Practical Rule</div>
+          <div class="info-box">In practice, σ is almost never known. Use the <strong>t-test by default</strong>. It's always valid and converges to Z for large samples. The difference between t and Z is negligible when n > 30.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T34 -->
+    <div class="topic-card orange" id="t34">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">34</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-orange">Errors</div>
+          <div class="card-title">Type I & Type II Errors</div>
+          <div class="card-desc">False positive and false negative in hypothesis testing</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">The Error Matrix</div>
+          <table class="data-table">
+            <thead><tr><th>Decision</th><th>H₀ True</th><th>H₀ False</th></tr></thead>
+            <tbody>
+              <tr><td>Fail to Reject H₀</td><td><span style="color:var(--green)">✓ Correct</span></td><td><span style="color:var(--orange)">Type II Error (β)</span></td></tr>
+              <tr><td>Reject H₀</td><td><span style="color:var(--orange)">Type I Error (α)</span></td><td><span style="color:var(--green)">✓ Correct (Power)</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Definitions</div>
+          <div class="formula-box">
+<span class="keyword">Type I Error</span> (α = False Positive):
+  → Rejecting H₀ when it's actually true
+  → "Crying wolf" / Convicting an innocent person
+  → Controlled by significance level α
+
+<span class="keyword">Type II Error</span> (β = False Negative):
+  → Failing to reject H₀ when H₁ is true
+  → Missing a real effect
+  → P(Type II) = β
+
+<span class="keyword">Power</span> = 1 − β = P(correctly rejecting false H₀)
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">The Trade-off</div>
+          <div class="warn-box">Reducing α (stricter threshold) decreases Type I errors but INCREASES Type II errors. Increasing sample size n is the only way to reduce BOTH simultaneously. Power analysis helps determine the required n before collecting data.</div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">ML Analogy</div>
+          <div class="example-box">
+            <div class="ex-label">🔍 Fraud Detection</div>
+            <div class="ex-text">
+              <strong>Type I (False Positive):</strong> Flagging a legitimate transaction as fraud → customer inconvenience<br>
+              <strong>Type II (False Negative):</strong> Missing an actual fraudulent transaction → financial loss<br>
+              The threshold (decision boundary) controls the trade-off. Use F1-score to balance both.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T35 -->
+    <div class="topic-card purple" id="t35">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">35</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-purple">Probability</div>
+          <div class="card-title">Bayes' Theorem</div>
+          <div class="card-desc">Updating probabilities based on new evidence — the foundation of Bayesian ML</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">The Formula</div>
+          <div class="formula-box">
+<span class="comment">// Bayes' Theorem</span>
+P(A | B) = P(B | A) × P(A) / P(B)
+
+<span class="comment">// In ML terms (posterior = likelihood × prior / evidence)</span>
+P(H | data) = P(data | H) × P(H) / P(data)
+
+where:
+  P(H | data)  = <span class="val">Posterior</span>  (updated belief after data)
+  P(data | H)  = <span class="val">Likelihood</span> (how probable is data given H?)
+  P(H)         = <span class="val">Prior</span>      (initial belief before data)
+  P(data)      = <span class="val">Evidence</span>   (normalizing constant)
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Medical Test Example</div>
+          <div class="example-box">
+            <div class="ex-label">🏥 Disease test: 1% of population has disease (P(D)=0.01)</div>
+            <div class="ex-text">
+              Test accuracy: P(+|D)=0.99, P(+|¬D)=0.05 (false positive rate)<br>
+              P(D|+) = [0.99 × 0.01] / [0.99×0.01 + 0.05×0.99]<br>
+              = 0.0099 / (0.0099 + 0.0495) = <strong>0.167 ≈ 16.7%</strong><br><br>
+              Even with a positive test, only 16.7% chance you have the disease! Base rate matters.
+            </div>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">ML Applications</div>
+          <ul class="key-list">
+            <li><strong>Naive Bayes classifier:</strong> uses Bayes' theorem for classification</li>
+            <li><strong>Bayesian optimization:</strong> updating beliefs about hyperparameter performance</li>
+            <li><strong>Probabilistic models:</strong> VAEs, Gaussian Processes, Bayesian Neural Networks</li>
+            <li><strong>A/B testing:</strong> Bayesian approach updates posterior as data arrives</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- T36 -->
+    <div class="topic-card cyan" id="t36">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">36</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-cyan">Estimation</div>
+          <div class="card-title">Confidence Interval & Margin of Error</div>
+          <div class="card-desc">Expressing uncertainty in estimates — a range, not a single number</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">Formula</div>
+          <div class="formula-box">
+<span class="comment">// Confidence Interval (CI)</span>
+CI = x̄ ± z*(σ/√n)      <span class="comment">← when σ known</span>
+CI = x̄ ± t*(s/√n)      <span class="comment">← when σ unknown</span>
+
+<span class="comment">// Margin of Error (ME)</span>
+ME = z* × (σ/√n)
+
+<span class="comment">// Critical values for common CIs:</span>
+90% CI  → z* = 1.645
+95% CI  → z* = 1.960
+99% CI  → z* = 2.576
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Interpretation</div>
+          <div class="warn-box">
+            ❌ "There's a 95% probability the true mean is in this interval" (WRONG!)<br>
+            ✅ "If we repeated this procedure 100 times, 95 of the resulting intervals would contain the true mean."<br>
+            The parameter is fixed; the interval is random.
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Example</div>
+          <div class="example-box">
+            <div class="ex-label">📊 Survey: x̄=65, s=12, n=100. 95% CI?</div>
+            <div class="ex-text">
+              ME = 1.96 × (12/√100) = 1.96 × 1.2 = <strong>2.352</strong><br>
+              95% CI = [65 − 2.352, 65 + 2.352] = <strong>[62.65, 67.35]</strong><br>
+              We estimate the true mean is between 62.65 and 67.35.
+            </div>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Width of CI Depends On</div>
+          <ul class="key-list">
+            <li><strong>Confidence level:</strong> Higher confidence → wider interval</li>
+            <li><strong>Sample size n:</strong> Larger n → narrower interval (more precise)</li>
+            <li><strong>Variability σ:</strong> More variance → wider interval</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADVANCED TESTS SECTION -->
+    <div class="section-divider">
+      <div class="divider-label">Advanced Statistical Tests</div>
+      <div class="divider-line"></div>
+      <div class="divider-badge tag-orange">6 topics</div>
+    </div>
+
+    <!-- T37 -->
+    <div class="topic-card orange" id="t37">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">37</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-orange">Chi-Square</div>
+          <div class="card-title">Chi-Square Test</div>
+          <div class="card-desc">Testing independence and association between categorical variables</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">What Chi-Square Tests</div>
+          <ul class="key-list">
+            <li><strong>Test of Independence:</strong> Are two categorical variables related?</li>
+            <li><strong>Goodness of Fit:</strong> Does data follow a specific distribution?</li>
+            <li><strong>Homogeneity:</strong> Are distributions the same across groups?</li>
+          </ul>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Test Statistic</div>
+          <div class="formula-box">
+<span class="comment">// Chi-square statistic</span>
+χ² = Σ [(Observed − Expected)² / Expected]
+
+<span class="comment">// Degrees of freedom (Independence test)</span>
+df = (rows − 1) × (cols − 1)
+
+<span class="comment">// Expected frequency for each cell:</span>
+E = (row total × col total) / grand total
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Example: Independence Test</div>
+          <div class="example-box">
+            <div class="ex-label">🎓 Is gender independent of major choice?</div>
+            <div class="ex-text">
+              Observed: [Male: CS=40, Arts=20] [Female: CS=30, Arts=60]<br>
+              Grand total=150<br>
+              Expected CS Male = (60×70)/150 = 28<br>
+              χ² = (40−28)²/28 + ... = <strong>large value</strong><br>
+              If χ² > critical value → Gender and major are NOT independent (related).
+            </div>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">ML Application</div>
+          <div class="info-box">Chi-square is used for <strong>feature selection</strong> in classification — identify which categorical features are most associated with the target variable. <code>sklearn.feature_selection.chi2</code></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T38 -->
+    <div class="topic-card orange" id="t38">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">38</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-orange">Chi-Square</div>
+          <div class="card-title">Chi-Square Goodness of Fit</div>
+          <div class="card-desc">Does your data follow the expected distribution?</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">Purpose</div>
+          <div class="section-text">
+            <p>Tests whether observed data fits a specified distribution (e.g., uniform, normal, Poisson). H₀: data follows the specified distribution.</p>
+          </div>
+          <div class="formula-box">
+<span class="comment">// GoF chi-square statistic</span>
+χ² = Σ [(Oᵢ − Eᵢ)² / Eᵢ]    for each category i
+
+df = k − 1   <span class="comment">← k = number of categories</span>
+<span class="comment">// (minus additional estimated parameters for non-uniform)</span>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Example</div>
+          <div class="example-box">
+            <div class="ex-label">🎲 Is a die fair? Roll 600 times, expect 100 per face</div>
+            <div class="ex-text">
+              Observed: [95, 110, 88, 107, 99, 101]<br>
+              Expected: [100, 100, 100, 100, 100, 100]<br>
+              χ² = (95−100)²/100 + (110−100)²/100 + ... = 0.25+1+1.44+0.49+0.01+0.01 = <strong>3.2</strong><br>
+              df = 5, χ²-critical(α=0.05) = 11.07<br>
+              3.2 &lt; 11.07 → <strong>Fail to reject H₀</strong> → Die appears fair.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T39 -->
+    <div class="topic-card green" id="t39">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">39</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-green">ANOVA</div>
+          <div class="card-title">ANOVA Test</div>
+          <div class="card-desc">Comparing means of 3+ groups simultaneously — Analysis of Variance</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">Why ANOVA instead of multiple t-tests?</div>
+          <div class="warn-box">
+            If you compare 3 groups with three t-tests at α=0.05, the true Type I error rate is 1−(0.95)³ ≈ 14.3%, not 5%. ANOVA controls the family-wise error rate by testing all groups simultaneously.
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Hypotheses & F-Statistic</div>
+          <div class="formula-box">
+<span class="comment">// H₀: All group means are equal (μ₁ = μ₂ = μ₃)</span>
+<span class="comment">// H₁: At least one group mean differs</span>
+
+F = MSbetween / MSwithin
+
+where:
+  MSbetween = SSbetween / (k−1)   <span class="comment">← between-group variance</span>
+  MSwithin  = SSwithin  / (N−k)   <span class="comment">← within-group variance</span>
+  k = number of groups
+  N = total sample size
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Intuition</div>
+          <div class="info-box">F = variance between groups / variance within groups. If groups have different means, F is large. If all groups have similar means, F ≈ 1. Large F → Reject H₀.</div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Example</div>
+          <div class="example-box">
+            <div class="ex-label">🌱 3 fertilizers' effect on plant growth</div>
+            <div class="ex-text">
+              Group A (fertilizer 1): [20, 22, 19, 21] → mean=20.5<br>
+              Group B (fertilizer 2): [28, 30, 27, 29] → mean=28.5<br>
+              Group C (control): [15, 14, 16, 15] → mean=15.0<br>
+              F-statistic = large → p &lt; 0.001 → <strong>Reject H₀</strong><br>
+              At least one fertilizer has a different effect. (Use post-hoc test to find which.)
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T40 -->
+    <div class="topic-card green" id="t40">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">40</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-green">ANOVA</div>
+          <div class="card-title">Assumptions of ANOVA</div>
+          <div class="card-desc">What must be true for ANOVA to be valid</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">The 4 Key Assumptions</div>
+          <table class="data-table">
+            <thead><tr><th>Assumption</th><th>Description</th><th>How to Test</th></tr></thead>
+            <tbody>
+              <tr><td><span style="color:var(--cyan)">Independence</span></td><td>Observations are independent</td><td>Study design review</td></tr>
+              <tr><td><span style="color:var(--orange)">Normality</span></td><td>Each group's data is normally distributed</td><td>Shapiro-Wilk, Q-Q plot</td></tr>
+              <tr><td><span style="color:var(--green)">Homogeneity of Variance</span></td><td>All groups have equal variances (σ₁²=σ₂²=...)</td><td>Levene's test, Bartlett's test</td></tr>
+              <tr><td><span style="color:var(--purple)">Random Sampling</span></td><td>Groups are random samples from populations</td><td>Study design review</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-section">
+          <div class="section-label">What if Assumptions are Violated?</div>
+          <div class="formula-box">
+<span class="comment">// Normality violated → use Kruskal-Wallis test (non-parametric ANOVA)</span>
+<span class="comment">// Equal variance violated → use Welch's ANOVA</span>
+<span class="comment">// Not independent → use Repeated Measures ANOVA</span>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">ANOVA Robustness</div>
+          <div class="info-box">ANOVA is relatively <strong>robust</strong> to moderate violations of normality (especially with n ≥ 30 per group, due to CLT). However, it's sensitive to unequal variances. Always test Levene's before running ANOVA.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T41 -->
+    <div class="topic-card green" id="t41">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">41</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-green">ANOVA</div>
+          <div class="card-title">Types of ANOVA</div>
+          <div class="card-desc">One-way, Two-way, Repeated Measures — choosing the right design</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">ANOVA Types Comparison</div>
+          <table class="data-table">
+            <thead><tr><th>Type</th><th>Factors</th><th>When to Use</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td><span style="color:var(--cyan)">One-Way ANOVA</span></td><td>1 IV, 3+ groups</td><td>One categorical variable with 3+ levels</td><td>3 diets on weight loss</td></tr>
+              <tr><td><span style="color:var(--orange)">Two-Way ANOVA</span></td><td>2 IVs</td><td>Test 2 factors + their interaction</td><td>Diet × exercise on weight</td></tr>
+              <tr><td><span style="color:var(--green)">Repeated Measures</span></td><td>1 IV, same subjects</td><td>Same subjects measured multiple times</td><td>Scores before/during/after training</td></tr>
+              <tr><td><span style="color:var(--purple)">MANOVA</span></td><td>Multiple DVs</td><td>Multiple dependent variables</td><td>Diet effect on weight AND cholesterol</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Two-Way ANOVA Advantage</div>
+          <div class="info-box">
+            Two-way ANOVA detects <strong>interaction effects</strong> — whether the effect of one factor depends on the level of another factor.<br><br>
+            Example: Diet A works better for women, Diet B works better for men. A one-way ANOVA would miss this interaction!
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Post-Hoc Tests</div>
+          <div class="formula-box">
+<span class="comment">// ANOVA only tells you "at least one group differs"</span>
+<span class="comment">// Post-hoc tests identify WHICH groups differ:</span>
+
+<span class="keyword">Tukey's HSD</span>   → equal sample sizes, pairwise
+<span class="keyword">Bonferroni</span>    → strict, adjusts α for multiple tests
+<span class="keyword">Scheffé</span>       → flexible, all contrasts
+<span class="keyword">Dunnett</span>       → compare all groups to one control
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T42 -->
+    <div class="topic-card purple" id="t42">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-number">42</div>
+        <div class="card-title-area">
+          <div class="card-tag tag-purple">ANOVA</div>
+          <div class="card-title">Partitioning of Variance in ANOVA</div>
+          <div class="card-desc">Understanding how total variance is decomposed into signal and noise</div>
+        </div>
+        <div class="card-toggle">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-label">The Core Idea</div>
+          <div class="info-box">
+            ANOVA works by splitting the total variation in data into two components:<br>
+            • <strong>Between-group variance:</strong> variation due to treatment (signal)<br>
+            • <strong>Within-group variance:</strong> variation due to random error (noise)<br>
+            If signal >> noise → treatment has a real effect.
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Sum of Squares Decomposition</div>
+          <div class="formula-box">
+<span class="comment">// Total variation = Between-group + Within-group</span>
+SS_total = SS_between + SS_within
+
+<span class="keyword">SS_total</span>   = Σᵢ Σⱼ (xᵢⱼ − x̄_grand)²
+<span class="keyword">SS_between</span> = Σᵢ nᵢ(x̄ᵢ − x̄_grand)²
+<span class="keyword">SS_within</span>  = Σᵢ Σⱼ (xᵢⱼ − x̄ᵢ)²
+
+<span class="comment">// Mean Squares (normalize by df)</span>
+MS_between = SS_between / (k−1)
+MS_within  = SS_within  / (N−k)
+
+<span class="comment">// F-ratio</span>
+F = MS_between / MS_within
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">ANOVA Table Structure</div>
+          <table class="data-table">
+            <thead><tr><th>Source</th><th>SS</th><th>df</th><th>MS</th><th>F</th></tr></thead>
+            <tbody>
+              <tr><td><span style="color:var(--cyan)">Between (Treatment)</span></td><td>SS_B</td><td>k−1</td><td>SS_B/(k−1)</td><td>MS_B/MS_W</td></tr>
+              <tr><td><span style="color:var(--orange)">Within (Error)</span></td><td>SS_W</td><td>N−k</td><td>SS_W/(N−k)</td><td>—</td></tr>
+              <tr><td><span style="color:var(--green)">Total</span></td><td>SS_T</td><td>N−1</td><td>—</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Effect Size: η² (Eta-Squared)</div>
+          <div class="formula-box">
+<span class="comment">// Proportion of total variance explained by the treatment</span>
+η² = SS_between / SS_total
+
+<span class="comment">// Interpretation:</span>
+η² = 0.01 → small effect
+η² = 0.06 → medium effect  
+η² = 0.14+ → large effect
+
+<span class="comment">// η² answers "how much?" while F answers "is it significant?"</span>
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label">Example</div>
+          <div class="example-box">
+            <div class="ex-label">🌱 Fertilizer experiment (k=3 groups, N=12 plants)</div>
+            <div class="ex-text">
+              SS_total = 200 | SS_between = 140 | SS_within = 60<br>
+              MS_between = 140/2 = 70 | MS_within = 60/9 = 6.67<br>
+              F = 70/6.67 = <strong>10.49</strong> → p &lt; 0.01 → Reject H₀<br>
+              η² = 140/200 = <strong>0.70</strong> → fertilizer explains 70% of variance in growth!
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div style="border-top:1px solid var(--border);padding:32px 0;text-align:center;margin-top:40px">
+      <div style="font-family:'Fira Code',monospace;font-size:11px;color:var(--text-muted)">
+        statistics-probability.notes · ML Prerequisites · 42 topics covered
+      </div>
+      <div style="margin-top:8px;font-size:13px;color:var(--text-muted)">
+        Built for machine learning engineers who need to understand the math behind the models.
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+<script>
+  // Toggle card open/close
+  function toggle(header) {
+    const body = header.nextElementSibling;
+    header.classList.toggle('open');
+    body.classList.toggle('open');
+    updateProgress();
+  }
+
+  // Scroll to section
+  function scrollTo(id) {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior:'smooth', block:'start' });
+      // Update active nav
+      document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+    }
+  }
+
+  // Progress bar
+  function updateProgress() {
+    const total = document.querySelectorAll('.card-body').length;
+    const open = document.querySelectorAll('.card-body.open').length;
+    const pct = (open/total)*100;
+    document.getElementById('progressFill').style.width = pct+'%';
+  }
+
+  // Filter nav
+  function filterNav(val) {
+    const items = document.querySelectorAll('.nav-item');
+    const query = val.toLowerCase();
+    items.forEach(item => {
+      const text = item.textContent.toLowerCase();
+      item.style.display = text.includes(query) ? 'flex' : 'none';
+    });
+  }
+
+  // Scroll spy
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        document.querySelectorAll('.nav-item').forEach(item => {
+          item.classList.remove('active');
+        });
+      }
+    });
+  }, { threshold:0.3 });
+
+  document.querySelectorAll('.topic-card').forEach(card => {
+    observer.observe(card);
+  });
+
+  // Open first card by default
+  const firstHeader = document.querySelector('.card-header');
+  if (firstHeader) toggle(firstHeader);
+</script>
+</body>
+</html>
